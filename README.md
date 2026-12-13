@@ -70,6 +70,58 @@ erDiagram
     }
 ```
 
+## Definición de Tipos por Tabla
+
+### 1. Tabla `planes`
+| Columna | Tipo de Dato | Restricciones | Descripción |
+| :--- | :--- | :--- | :--- |
+| `id_plan` | `SERIAL` | `PRIMARY KEY` | Identificador único del plan |
+| `nombre` | `VARCHAR(50)` | `NOT NULL`, `UNIQUE` | Nombre del plan de membresía |
+| `precio` | `NUMERIC(8,2)` | `NOT NULL`, `CHECK (precio > 0)` | Costo del plan |
+| `duracion_dias` | `INT` | `NOT NULL`, `CHECK (duracion_dias > 0)` | Vigencia del plan en días |
+
+### 2. Tabla `miembros`
+| Columna | Tipo de Dato | Restricciones | Descripción |
+| :--- | :--- | :--- | :--- |
+| `id_miembro` | `SERIAL` | `PRIMARY KEY` | Identificador único del miembro |
+| `nombre` | `VARCHAR(50)` | `NOT NULL` | Nombre(s) del miembro |
+| `apellido` | `VARCHAR(50)` | `NOT NULL` | Apellido(s) del miembro |
+| `email` | `VARCHAR(100)` | `NOT NULL`, `UNIQUE` | Correo electrónico |
+| `telefono` | `VARCHAR(20)` | `NOT NULL` | Teléfono de contacto |
+| `fecha_nacimiento` | `DATE` | Opcional (`NULL`) | Fecha de nacimiento |
+| `fecha_registro` | `DATE` | `NOT NULL`, `DEFAULT CURRENT_DATE` | Fecha de alta en el gimnasio |
+| `activo` | `BOOLEAN` | `NOT NULL`, `DEFAULT TRUE` | Estado actual del miembro |
+| `id_plan` | `INT` | `NOT NULL`, `FK -> planes(id_plan)` | Plan contratado |
+
+### 3. Tabla `pagos`
+| Columna | Tipo de Dato | Restricciones | Descripción |
+| :--- | :--- | :--- | :--- |
+| `id_pago` | `SERIAL` | `PRIMARY KEY` | Identificador único del pago |
+| `id_miembro` | `INT` | `NOT NULL`, `FK -> miembros(id_miembro) ON DELETE CASCADE` | Miembro que realiza el pago |
+| `id_plan` | `INT` | `NOT NULL`, `FK -> planes(id_plan)` | Plan correspondiente al pago |
+| `monto` | `NUMERIC(8,2)` | `NOT NULL`, `CHECK (monto > 0)` | Cantidad pagada |
+| `fecha_pago` | `DATE` | `NOT NULL`, `DEFAULT CURRENT_DATE` | Fecha en que se registró el pago |
+| `metodo` | `VARCHAR(20)` | `NOT NULL`, `CHECK (metodo IN ('efectivo','tarjeta','transferencia'))` | Forma de pago |
+
+### 4. Tabla `clases`
+| Columna | Tipo de Dato | Restricciones | Descripción |
+| :--- | :--- | :--- | :--- |
+| `id_clase` | `SERIAL` | `PRIMARY KEY` | Identificador único de la clase |
+| `nombre` | `VARCHAR(60)` | `NOT NULL` | Nombre de la disciplina o clase |
+| `instructor` | `VARCHAR(80)` | `NOT NULL` | Nombre del instructor |
+| `dia_semana` | `VARCHAR(10)` | `NOT NULL` | Día en que se imparte |
+| `hora_inicio` | `TIME` | `NOT NULL` | Hora de inicio de la clase |
+| `cupo_maximo` | `INT` | `NOT NULL`, `CHECK (cupo_maximo > 0)` | Límite de alumnos permitidos |
+
+### 5. Tabla `inscripciones`
+| Columna | Tipo de Dato | Restricciones | Descripción |
+| :--- | :--- | :--- | :--- |
+| `id_inscripcion` | `SERIAL` | `PRIMARY KEY` | Identificador único de la inscripción |
+| `id_miembro` | `INT` | `NOT NULL`, `FK -> miembros(id_miembro) ON DELETE CASCADE` | Miembro inscrito |
+| `id_clase` | `INT` | `NOT NULL`, `FK -> clases(id_clase) ON DELETE CASCADE` | Clase a la que se inscribe |
+| `fecha_inscripcion` | `DATE` | `NOT NULL`, `DEFAULT CURRENT_DATE` | Fecha de inscripción |
+*(Restricción compuesta: `UNIQUE (id_miembro, id_clase)` para evitar inscripciones duplicadas).*
+
 ## Instrucciones de ejecución
 
 ### Requisitos previos
