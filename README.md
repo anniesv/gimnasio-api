@@ -84,8 +84,8 @@ erDiagram
 | Columna | Tipo de Dato | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
 | `id_miembro` | `SERIAL` | `PRIMARY KEY` | Identificador único del miembro |
-| `nombre` | `VARCHAR(50)` | `NOT NULL` | Nombre(s) del miembro |
-| `apellido` | `VARCHAR(50)` | `NOT NULL` | Apellido(s) del miembro |
+| `nombre` | `VARCHAR(60)` | `NOT NULL` | Nombre(s) del miembro |
+| `apellido` | `VARCHAR(60)` | `NOT NULL` | Apellido(s) del miembro |
 | `email` | `VARCHAR(100)` | `NOT NULL`, `UNIQUE` | Correo electrónico |
 | `telefono` | `VARCHAR(20)` | `NOT NULL` | Teléfono de contacto |
 | `fecha_nacimiento` | `DATE` | Opcional (`NULL`) | Fecha de nacimiento |
