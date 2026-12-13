@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16
+    container_name: gimnasio_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gym_user
+      POSTGRES_PASSWORD: gym_pass
+      POSTGRES_DB: gimnasio
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Se ejecuta solo la primera vez que se crea el volumen
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gym_user -d gimnasio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+
+  api:
+    build: ./api
+    container_name: gym_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://gym_user:gym_pass@db:5432/gimnasio     #connect to the database service(main.py)
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./api:/app     #Recargara con cada cambio en main.py
+
+volumes:
+  pgdata:
