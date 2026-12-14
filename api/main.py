@@ -330,12 +330,13 @@ def crear_pago(pago: Pagos):
             """INSERT INTO pagos (id_miembro, id_plan, monto, fecha_pago, metodo) 
             VALUES (%s, %s, %s, %s, %s) 
             RETURNING id_pago;"""
-            ,(pago.id_plan,
+            ,(
                 pago.id_miembro,
+                pago.id_plan,
                 pago.monto,
                 pago.fecha_pago,
                 pago.metodo
-            ),
+            )
         )
         nuevo = cur.fetchone()
         conn.commit()
@@ -360,13 +361,13 @@ def actualizar_pago(id_pago: int, pago: Pagos):
             WHERE id_pago = %s
             RETURNING id_pago;"""
         ,(
-            pago.id_plan,
             pago.id_miembro,
+            pago.id_plan,
             pago.monto,
             pago.fecha_pago,
             pago.metodo,
             id_pago
-        ),
+        )
         )
         actualizado = cur.fetchone()
         conn.commit()
@@ -706,12 +707,12 @@ def ingresos_por_plan():
 @app.get("/consultas/clases-con-inscritos", tags=["Consultas Adicionales"])
 def clases_con_inscritos():
     sql = """  SELECT c.nombre, c.cupo_maximo,
-            COUNT(i.id_inscripcion) AS inscritos,
-            c.cupo_maximo - COUNT(i.id_inscripcion) AS cupos_disponibles
-        FROM clases c
-        LEFT JOIN inscripciones i ON i.id_clase = c.id_clase
-        GROUP BY c.id_clase, c.nombre, c.cupo_maximo
-        ORDER BY c.nombre;"""
+                    COUNT(i.id_inscripcion) AS inscritos,
+                    c.cupo_maximo - COUNT(i.id_inscripcion) AS cupos_disponibles
+                FROM clases c
+                LEFT JOIN inscripciones i ON i.id_clase = c.id_clase
+                GROUP BY c.id_clase, c.nombre, c.cupo_maximo
+                ORDER BY c.nombre;"""
     return ejecutar_consulta(sql)
 
 #-- 5. Miembros sin ninguna inscripción a clases (LEFT JOIN + IS NULL)
@@ -777,7 +778,7 @@ def horario_miembro(id_miembro: int):
         FROM miembros m
         JOIN inscripciones i ON i.id_miembro = m.id_miembro
         JOIN clases c ON c.id_clase = i.id_clase
-        WHERE m.id_miembro = 1
+        WHERE m.id_miembro = %s
         ORDER BY c.dia_semana, c.hora_inicio;
         """
     return ejecutar_consulta(sql, (id_miembro,))

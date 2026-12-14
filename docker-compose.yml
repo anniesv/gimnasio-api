@@ -27,12 +27,13 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql://gym_user:gym_pass@db:5432/gimnasio     #connect to the database service(main.py)
+      DATABASE_URL: postgresql://gym_user:gym_pass@db:5432/gimnasio     #connect to the database service 
+
     depends_on:
       db:
         condition: service_healthy
-    volumes:
-      - ./api:/app     #Recargara con cada cambio en main.py
+    volumes:      
+      - ./api:/app 
 
 volumes:
   pgdata:
